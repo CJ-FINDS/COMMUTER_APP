@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Cebu Commuter</title>
+<style>
+:root{--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.2);--text:#fff;--mute:#a8a8a8;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#000;color:var(--text)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* light behind the glass, so the blur has something to show */
+.orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,0) 68%);filter:blur(28px);animation:drift 20s ease-in-out infinite alternate}
+.o1{width:60vmax;height:60vmax;left:-22vmax;top:-20vmax}
+.o2{width:44vmax;height:44vmax;right:-20vmax;top:34vh;opacity:.6;animation-delay:-7s}
+.o3{width:38vmax;height:38vmax;left:8vmax;bottom:-22vmax;opacity:.45;animation-delay:-12s}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.15)}}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(120px + env(safe-area-inset-bottom,0px))}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:46px;height:46px;flex:none}
+.brand h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.glass{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 14px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.17),transparent 62%);opacity:0;transition:opacity .3s;pointer-events:none}
+.glass:hover::before{opacity:1}
+.pad{padding:16px}
+.screen{display:none}
+.screen.on{display:block;animation:in .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.sec{margin:26px 4px 10px;font-size:15px;font-weight:700}
+/* search card: the one memorable element */
+.search{padding:18px}
+.fields{position:relative;display:grid;gap:10px}
+.field{position:relative;display:block;padding:12px 56px 12px 40px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid var(--line);transition:border-color .2s,background .2s}
+.field:focus-within{border-color:#fff;background:rgba(0,0,0,.55)}
+.field::before{content:"";position:absolute;left:15px;top:50%;width:12px;height:12px;margin-top:-6px;border:2px solid #fff;border-radius:50%}
+.field.to::before{border-radius:3px;background:#fff}
+.field span{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.field input{width:100%;border:0;background:none;font-size:17px;font-weight:600;outline:0;padding:0}
+.field input::placeholder{color:#6f6f6f;font-weight:400}
+.field.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.swap{position:absolute;right:12px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#000;font-size:20px;cursor:pointer;z-index:3;transition:transform .35s}
+.swap:hover{transform:scale(1.08)}
+.swap.spin{transform:rotate(180deg)}
+.sug{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;z-index:10;background:rgba(18,18,18,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:14px}
+.sug.on{display:block}
+.sug li{padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px}
+.sug li:hover,.sug li.act{background:rgba(255,255,255,.14)}
+.btn{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:16px;background:#fff;color:#000;font-weight:800;font-size:16px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,255,255,.28)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line);margin-top:10px}
+.btn.ghost:hover{background:rgba(255,255,255,.12);box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 15px;border-radius:99px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;font-size:14px;transition:background .2s,color .2s,transform .2s}
+.chip:hover{background:#fff;color:#000;transform:translateY(-2px)}
+.empty{color:var(--mute);font-size:14px;margin:0 4px}
+.nearby p{margin:0 0 4px;color:var(--mute);font-size:14px;line-height:1.5}
+/* results */
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar b{display:block;font-size:17px}
+.bar small{color:var(--mute);font-size:12px}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:20px;transition:background .2s,color .2s}
+.icon:hover{background:#fff;color:#000}
+.notice{font-size:13px;color:var(--mute);margin-bottom:14px;line-height:1.5}
+.notice b{color:#fff}
+.list{display:grid;gap:12px}
+.rcard{display:block;width:100%;text-align:left;cursor:pointer;transition:transform .25s,border-color .25s}
+.rcard:hover{transform:translateY(-3px);border-color:#fff}
+.rcard:active{transform:scale(.99)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px}
+.tag{padding:4px 10px;border-radius:99px;background:#fff;color:#000;font-weight:800;font-size:12px}
+.sample{color:var(--mute);font-size:12px;border:1px dashed var(--line);padding:3px 8px;border-radius:99px}
+.rts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.rt{padding:7px 12px;border-radius:10px;border:1px solid #fff;font-weight:800;font-size:14px}
+.rts i{font-style:normal;color:var(--mute);font-size:13px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meta div{font-size:12px;color:var(--mute)}
+.meta b{display:block;color:#fff;font-size:15px;margin-top:2px}
+/* detail */
+.map{position:relative;height:210px;margin-bottom:14px;overflow:hidden;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .path{stroke-dasharray:7 7;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.map em{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-style:normal;font-size:12px;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0}
+.step{position:relative;padding:0 0 22px 44px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:13px;font-weight:800}
+.step.walk .dot{background:#000;color:#fff;border:2px solid #fff}
+.step b{display:block;font-size:15px}
+.step span{color:var(--mute);font-size:13px}
+.fav{margin-top:14px}
+.fav.on{background:#fff;color:#000}
+.sv{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;transition:transform .2s}
+.sv:hover{transform:translateY(-2px)}
+.qr{display:grid;place-items:center;height:170px;margin:12px 0;border:2px dashed var(--line);border-radius:16px;color:var(--mute);font-size:13px;text-align:center;padding:12px}
+.how{margin:0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.7}
+/* bottom nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(20,20,20,.55);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);box-shadow:0 12px 36px rgba(0,0,0,.6)}
+.nav button{display:flex;align-items:center;gap:8px;padding:11px 18px;border:0;border-radius:99px;background:none;cursor:pointer;font-weight:700;font-size:14px;color:var(--mute);transition:background .25s,color .25s}
+.nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{color:#fff}
+.nav button.on{background:#fff;color:#000}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;padding:12px 18px;border-radius:14px;background:#fff;color:#000;font-weight:700;font-size:14px;transition:.3s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="orbs"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+<main class="app">
+<header class="brand">
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="9" width="40" height="28" rx="9" fill="#fff"/><rect x="9" y="14" width="30" height="10" rx="3" fill="#000"/><circle cx="15" cy="31" r="3" fill="#000"/><circle cx="33" cy="31" r="3" fill="#000"/><rect x="9" y="38" width="9" height="6" rx="2" fill="#fff"/><rect x="30" y="38" width="9" height="6" rx="2" fill="#fff"/></svg>
+<div><h1>Cebu Commuter</h1><p>Know which jeepney to ride.</p></div>
+</header>
+
+<section id="home" class="screen on">
+<div class="glass search">
+<div class="fields">
+<label class="field from"><span>From</span><input id="from" autocomplete="off" placeholder="Where are you now?"><ul class="sug" id="sugFrom"></ul></label>
+<label class="field to"><span>To</span><input id="to" autocomplete="off" placeholder="Where are you going?"><ul class="sug" id="sugTo"></ul></label>
+<button class="swap" id="swap" type="button" aria-label="Swap locations">&#8645;</button>
+</div>
+<button class="btn" id="go" type="button">Find jeepney</button>
+</div>
+<h2 class="sec">Popular destinations</h2><div class="chips" id="popular"></div>
+<h2 class="sec">Recent searches</h2><div class="chips" id="recents"></div>
+<h2 class="sec">Nearby</h2>
+<div class="glass pad nearby"><p id="nearMsg">Allow location access to find boarding points close to you.</p><button class="btn ghost" id="loc" type="button">Use my location</button></div>
+</section>
+
+<section id="results" class="screen">
+<div class="bar"><button class="icon" data-go="home" aria-label="Back">&#8592;</button><div><b id="rTitle"></b><small>Ways to get there</small></div></div>
+<div class="glass pad notice"><b>Sample data.</b> These results only show how the app will look. They are not real routes, times or fares. Verified routes will come from the database.</div>
+<div class="list" id="rList"></div>
+</section>
+
+<section id="detail" class="screen">
+<div class="bar"><button class="icon" data-go="results" aria-label="Back">&#8592;</button><div><b id="dTitle"></b><small id="dSub"></small></div></div>
+<div class="glass map"><svg viewBox="0 0 400 210" preserveAspectRatio="none" aria-hidden="true"><polyline class="path" points="40,165 120,150 170,95 260,80 350,38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="165" r="8" fill="#000" stroke="#fff" stroke-width="3"/><rect x="342" y="30" width="16" height="16" rx="3" fill="#fff"/></svg><em>Interactive map arrives in a later phase</em></div>
+<div class="glass pad"><ol class="steps" id="steps"></ol></div>
+<button class="btn ghost fav" id="fav" type="button">Save this route</button>
+</section>
+
+<section id="saved" class="screen">
+<h2 class="sec" style="margin-top:6px">Saved routes</h2>
+<div id="svList"></div>
+</section>
+
+<section id="share" class="screen">
+<h2 class="sec" style="margin-top:6px">Share Cebu Commuter</h2>
+<div class="glass pad">
+<div class="qr">QR code for the published app will appear here</div>
+<button class="btn" id="copy" type="button">Copy app link</button>
+<button class="btn ghost" id="shareBtn" type="button">Invite a friend</button>
+</div>
+<h2 class="sec">Install on your phone</h2>
+<div class="glass pad"><ol class="how"><li>Open the app link in your phone browser.</li><li>iPhone: tap Share, then Add to Home Screen.</li><li>Android: tap the menu, then Install app.</li></ol></div>
+</section>
+</main>
+
+<nav class="nav" aria-label="Main">
+<button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-go="saved"><svg viewBox="0 0 24 24"><path d="M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></svg>Saved</button>
+<button data-go="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Share</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const PLACES=["Colon Street","Ayala Center Cebu","SM City Cebu","SM Seaside City Cebu","Cebu IT Park","Carbon Market","Fuente Osme\u00f1a Circle","Magellan\u2019s Cross","Basilica del Santo Ni\u00f1o","Cebu Provincial Capitol","Robinsons Galleria Cebu","Mabolo","Talamban","Lahug","Guadalupe","Banilad"];
+const POPULAR=["Colon Street","Ayala Center Cebu","SM City Cebu","Cebu IT Park","Carbon Market","Fuente Osme\u00f1a Circle"];
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let recents=store.get("cc_recents",[]),saved=store.get("cc_saved",[]),opts=[],cur=null,last="home";
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2400)}
+function show(id){
+ $$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+ const tab=["home","saved","share"].includes(id)?id:"home";
+ $$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
+ if(id==="saved")renderSaved();
+ scrollTo({top:0})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go)});
+
+/* glass highlight follows the pointer */
+document.addEventListener("pointermove",e=>{const g=e.target.closest&&e.target.closest(".glass");if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty("--mx",e.clientX-r.left+"px");g.style.setProperty("--my",e.clientY-r.top+"px")});
+
+/* suggestions */
+function bindSug(inp,ul){
+ const draw=()=>{const q=inp.value.trim().toLowerCase(),m=PLACES.filter(p=>!q||p.toLowerCase().includes(q)).slice(0,5);
+  ul.innerHTML=m.map(p=>`<li>${esc(p)}</li>`).join("");ul.classList.toggle("on",m.length>0)};
+ inp.addEventListener("input",draw);inp.addEventListener("focus",draw);
+ inp.addEventListener("blur",()=>setTimeout(()=>ul.classList.remove("on"),120));
+ ul.addEventListener("pointerdown",e=>{const li=e.target.closest("li");if(!li)return;e.preventDefault();inp.value=li.textContent;ul.classList.remove("on")});
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter"){ul.classList.remove("on");$("#go").click()}if(e.key==="Escape")ul.classList.remove("on")})}
+bindSug($("#from"),$("#sugFrom"));bindSug($("#to"),$("#sugTo"));
+$("#swap").onclick=function(){const f=$("#from"),t=$("#to"),v=f.value;f.value=t.value;t.value=v;this.classList.toggle("spin")};
+
+/* chips */
+$("#popular").innerHTML=POPULAR.map(p=>`<button class="chip" data-to="${esc(p)}">${esc(p)}</button>`).join("");
+function drawRecents(){$("#recents").innerHTML=recents.length?recents.map((r,i)=>`<button class="chip" data-r="${i}">${esc(r.from)} to ${esc(r.to)}</button>`).join(""):'<p class="empty">Your recent searches will show up here.</p>'}
+document.addEventListener("click",e=>{
+ const p=e.target.closest("[data-to]");if(p){$("#to").value=p.dataset.to;$("#to").focus();return}
+ const r=e.target.closest("[data-r]");if(r){const x=recents[+r.dataset.r];$("#from").value=x.from;$("#to").value=x.to;search()}});
+
+/* location permission */
+$("#loc").onclick=()=>{
+ if(!navigator.geolocation)return toast("Location is not supported on this device.");
+ navigator.geolocation.getCurrentPosition(()=>{$("#from").value="My location";$("#nearMsg").textContent="Location is on. Nearby boarding points will appear here once route data is added.";toast("Location allowed")},()=>toast("Location blocked. Allow it in your browser settings."))};
+
+/* search: sample results only. Phase 6 and 7 replace this with a Firestore route search. */
+function sample(f,t){return[
+ {type:"Direct",routes:["Route A"],time:"25 min",walk:"5 min",steps:[["walk","Walk to the boarding point","Near "+f],["ride","Ride Route A","Stay on until the drop-off point"],["ride","Get off near "+t,"Drop-off point"],["walk","Walk to "+t,"Short walk"]]},
+ {type:"1 transfer",routes:["Route B","Route C"],time:"40 min",walk:"8 min",steps:[["walk","Walk to the boarding point","Near "+f],["ride","Ride Route B","Get off at the transfer point"],["ride","Transfer to Route C","Wait at the transfer stop"],["ride","Get off near "+t,"Drop-off point"],["walk","Walk to "+t,"Short walk"]]},
+ {type:"Alternative",routes:["Route D"],time:"35 min",walk:"12 min",steps:[["walk","Walk to a farther boarding point","Near "+f],["ride","Ride Route D","Stay on until the drop-off point"],["walk","Walk to "+t,"Short walk"]]}]}
+function search(){
+ const f=$("#from"),t=$("#to"),a=f.value.trim(),b=t.value.trim();
+ const bad=el=>{const p=el.closest(".field");p.classList.remove("bad");void p.offsetWidth;p.classList.add("bad")};
+ if(!a){bad(f);return toast("Enter a starting location")}
+ if(!b){bad(t);return toast("Enter a destination")}
+ if(a.toLowerCase()===b.toLowerCase()){bad(t);return toast("Pick two different places")}
+ recents=[{from:a,to:b},...recents.filter(r=>!(r.from===a&&r.to===b))].slice(0,5);store.set("cc_recents",recents);drawRecents();
+ opts=sample(a,b).map(o=>({...o,from:a,to:b}));
+ $("#rTitle").textContent=a+" to "+b;
+ $("#rList").innerHTML=opts.map((o,i)=>`<button class="glass pad rcard" data-i="${i}"><div class="top"><span class="tag">${o.type}</span><span class="sample">Sample</span></div><div class="rts">${o.routes.map(r=>`<span class="rt">${r}</span>`).join("<i>then</i>")}</div><div class="meta"><div>Time<b>${o.time}</b></div><div>Walking<b>${o.walk}</b></div><div>Fare<b>Not verified</b></div></div></button>`).join("");
+ show("results")}
+$("#go").onclick=search;
+$("#rList").addEventListener("click",e=>{const c=e.target.closest("[data-i]");if(!c)return;openDetail(+c.dataset.i)});
+
+function openDetail(i){
+ cur=opts[i];
+ $("#dTitle").textContent=cur.type+": "+cur.routes.join(" + ");
+ $("#dSub").textContent=cur.from+" to "+cur.to;
+ $("#steps").innerHTML=cur.steps.map((s,n)=>`<li class="step ${s[0]}"><div class="dot">${s[0]==="walk"?"W":"J"}</div><b>${esc(s[1])}</b><span>${esc(s[2])}</span></li>`).join("");
+ syncFav();show("detail")}
+const key=o=>o.from+"|"+o.to+"|"+o.type;
+function syncFav(){const on=saved.some(s=>key(s)===key(cur));const b=$("#fav");b.classList.toggle("on",on);b.textContent=on?"Saved":"Save this route"}
+$("#fav").onclick=()=>{
+ if(saved.some(s=>key(s)===key(cur)))saved=saved.filter(s=>key(s)!==key(cur));else saved.unshift({from:cur.from,to:cur.to,type:cur.type});
+ store.set("cc_saved",saved);syncFav();toast("Updated saved routes")};
+function renderSaved(){
+ $("#svList").innerHTML=saved.length?saved.map((s,i)=>`<div class="glass pad sv" data-s="${i}"><div><b>${esc(s.from)} to ${esc(s.to)}</b><br><span class="empty">${esc(s.type)}</span></div><button class="icon" data-del="${i}" aria-label="Remove">&times;</button></div>`).join(""):'<p class="empty">No saved routes yet. Open a route and tap Save this route.</p>'}
+$("#svList").addEventListener("click",e=>{
+ const d=e.target.closest("[data-del]");if(d){saved.splice(+d.dataset.del,1);store.set("cc_saved",saved);renderSaved();return}
+ const s=e.target.closest("[data-s]");if(s){const x=saved[+s.dataset.s];$("#from").value=x.from;$("#to").value=x.to;search()}});
+
+/* share */
+$("#copy").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast("Link copied")).catch(()=>toast("Copy the link from your address bar"))};
+$("#shareBtn").onclick=()=>{navigator.share?navigator.share({title:"Cebu Commuter",text:"Find which jeepney to ride in Cebu City.",url:location.href}).catch(()=>{}):$("#copy").click()};
+
+drawRecents();
+</script></body></html>
