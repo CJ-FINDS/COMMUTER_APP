@@ -1,0 +1,10 @@
+{
+    "name": "COMMUTER_APP",
+    "version": "1.0.0",
+    "scripts": {
+      "start": "vite"
+    },
+    "devDependencies": {
+      "vite": "^5.4.0"
+    }
+  }
