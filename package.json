@@ -1,10 +1,12 @@
 {
-    "name": "COMMUTER_APP",
-    "version": "1.0.0",
-    "scripts": {
-      "start": "vite"
-    },
-    "devDependencies": {
-      "vite": "^5.4.0"
-    }
+  "name": "COMMUTER_APP",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated Cebu City destination collector",
+  "scripts": {
+    "collect": "node scripts/collect.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
   }
+}
